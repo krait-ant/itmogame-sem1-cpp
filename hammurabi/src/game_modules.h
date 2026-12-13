@@ -9,103 +9,103 @@
 
 namespace hammurabi {
 
-class IFlavorProvider {
- public:
-  virtual ~IFlavorProvider() = default;
-  virtual void AppendFlavor(FlavorData* data) const = 0;
-};
+    class IFlavorProvider
+    {
+        public:
+            virtual ~IFlavorProvider() = default;
+            virtual void AppendFlavor(FlavorData* data) const = 0;
+    };
 
-class PopulationModule : public ISaveable, public IFlavorProvider {
- public:
-  PopulationModule();
+    class PopulationModule : public ISaveable, public IFlavorProvider {
+        void BeginYear();
 
-  PopulationStatus GetStatus() const;
-  int ApplyFood(int food);
-  void AddArrivals(int yield_per_acre, double wheat_amount);
-  void ApplyPlague();
-  bool IsGameOver() const;
+        int _population;
+        int _deaths_last_year;
+        int _arrivals_last_year;
+        bool _plague_occurred;
+        bool _game_over;
+        std::string _game_over_reason;
+        std::mt19937 _random_engine;
 
-  void Save(SaveData* data) const override;
-  void Load(const SaveData& data) override;
-  void AppendFlavor(FlavorData* data) const override;
+        friend class Game;
 
- private:
-  void BeginYear();
+        public:
+            PopulationModule();
 
-  int population_;
-  int deaths_last_year_;
-  int arrivals_last_year_;
-  bool plague_occurred_;
-  bool game_over_;
-  std::string game_over_reason_;
-  std::mt19937 random_engine_;
+            PopulationStatus GetStatus() const;
+            int ApplyFood(int food);
+            void AddArrivals(int yield_per_acre, double wheat_amount);
+            void ApplyPlague();
+            bool IsGameOver() const;
 
-  friend class Game;
-};
+            void Save(SaveData* data) const override;
+            void Load(const SaveData& data) override;
+            void AppendFlavor(FlavorData* data) const override;
+    };
 
-class LandModule : public ISaveable, public IFlavorProvider {
- public:
-  LandModule();
+    class LandModule : public ISaveable, public IFlavorProvider
+    {
+        int _acres;
+        int _price_per_acre;
+        std::mt19937 _random_engine;
 
-  LandStatus GetStatus() const;
-  void GeneratePrice();
-  int GetMaxBuyAcres(double wheat_amount) const;
-  int GetMaxSellAcres(int buy_acres) const;
-  double ApplyTrade(int buy_acres, int sell_acres);
+        public:
+            LandModule();
 
-  void Save(SaveData* data) const override;
-  void Load(const SaveData& data) override;
-  void AppendFlavor(FlavorData* data) const override;
+            LandStatus GetStatus() const;
+            void GeneratePrice();
+            int GetMaxBuyAcres(double wheat_amount) const;
+            int GetMaxSellAcres(int buy_acres) const;
+            double ApplyTrade(int buy_acres, int sell_acres);
 
- private:
-  int acres_;
-  int price_per_acre_;
-  std::mt19937 random_engine_;
-};
+            void Save(SaveData* data) const override;
+            void Load(const SaveData& data) override;
+            void AppendFlavor(FlavorData* data) const override;
+    };
 
-class WheatModule : public ISaveable, public IFlavorProvider {
- public:
-  WheatModule();
+    class WheatModule : public ISaveable, public IFlavorProvider
+    {
+        double _amount;
+        double _harvest;
+        int _yield_per_acre;
+        int _eaten_by_rats;
+        std::mt19937 _random_engine;
 
-  WheatStatus GetStatus() const;
-  double GetAmount() const;
-  void ApplyTrade(double wheat_change);
-  void BeginYear();
-  void ConsumeFood(int food);
-  void UseSeeds(int acres_to_seed);
-  void Harvest(int acres_seeded);
-  void ApplyRats();
+        public:
+            WheatModule();
 
-  void Save(SaveData* data) const override;
-  void Load(const SaveData& data) override;
-  void AppendFlavor(FlavorData* data) const override;
+            WheatStatus GetStatus() const;
+            double GetAmount() const;
+            void ApplyTrade(double wheat_change);
+            void BeginYear();
+            void ConsumeFood(int food);
+            void UseSeeds(int acres_to_seed);
+            void Harvest(int acres_seeded);
+            void ApplyRats();
 
- private:
-  double amount_;
-  double harvest_;
-  int yield_per_acre_;
-  int eaten_by_rats_;
-  std::mt19937 random_engine_;
-};
+            void Save(SaveData* data) const override;
+            void Load(const SaveData& data) override;
+            void AppendFlavor(FlavorData* data) const override;
+    };
 
-class RoundModule : public ISaveable, public IFlavorProvider {
- public:
-  RoundModule();
+    class RoundModule : public ISaveable, public IFlavorProvider
+    {
+        int _round_number;
+        bool _round_started;
 
-  RoundStatus GetStatus() const;
-  void MarkRoundStarted();
-  void CompleteRound();
-  bool IsGameOver() const;
+        public:
+            RoundModule();
 
-  void Save(SaveData* data) const override;
-  void Load(const SaveData& data) override;
-  void AppendFlavor(FlavorData* data) const override;
+            RoundStatus GetStatus() const;
+            void MarkRoundStarted();
+            void CompleteRound();
+            bool IsGameOver() const;
 
- private:
-  int round_number_;
-  bool round_started_;
-};
+            void Save(SaveData* data) const override;
+            void Load(const SaveData& data) override;
+            void AppendFlavor(FlavorData* data) const override;
+    };
 
-}  // namespace hammurabi
+}
 
-#endif  // HAMMURABI_SRC_GAME_MODULES_H_
+#endif
